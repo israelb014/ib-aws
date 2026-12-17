@@ -70,7 +70,16 @@ scripts/e2e_check.py  end-to-end assertions used by CI
 ## Emulator choice: moto_server (LocalStack Community needs a token now)
 
 The brief was "LocalStack Community if it works without an auth token, otherwise moto_server".
-`e2e.yml` starts `localstack/localstack:latest` **without** `LOCALSTACK_AUTH_TOKEN` on every run and records the result in the job summary (job *probe LocalStack Community*). LOCALSTACK_PROBE_RESULT
+`e2e.yml` starts `localstack/localstack:latest` **without** `LOCALSTACK_AUTH_TOKEN` on every run and records the result in the job summary (job *probe LocalStack Community*).
+
+Result on 2026-12-17 (LocalStack 2026.12.0, `localstack/localstack:latest`): the container exits immediately with code 55:
+
+```
+License activation failed! 🔑❌
+Reason: No credentials were found in the environment. Please set the LOCALSTACK_AUTH_TOKEN variable to a valid auth token.
+```
+
+Getting a token means creating a LocalStack account, and this repo must run on `GITHUB_TOKEN` alone.
 
 So the end-to-end test runs on **[moto](https://github.com/getmoto/moto) in server mode** (`moto_server`), which needs no account or token. Lambdas really execute: moto runs each invocation in a Docker container (`ghcr.io/shogo82148/lambda-python:3.12`) and injects `AWS_ENDPOINT_URL`, so the handlers talk to the emulated DynamoDB and SSM and make real HTTPS requests to the monitored sites.
 
