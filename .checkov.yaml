@@ -1,0 +1,14 @@
+# Checkov (open source) has no severity data without a Prisma Cloud API key, so
+# instead of "fail on HIGH" every check is enforced except the ones below, each
+# a deliberate cost/scope decision for a small uptime monitor. Trivy enforces
+# HIGH/CRITICAL separately.
+framework:
+  - terraform
+skip-check:
+  - CKV_AWS_338   # 1-year log retention: retention is a variable (7d dev / 30d prod) - cost
+  - CKV_AWS_272   # Lambda code signing: artifacts are built from reviewed git in CI; Signer adds a profile + pipeline
+  - CKV_AWS_18    # S3 access logging: needs a second log bucket; CloudTrail data events are the better option at scale
+  - CKV_AWS_144   # S3 cross-region replication: archive data is re-creatable; doubles storage cost
+  - CKV2_AWS_62   # S3 event notifications: nothing consumes them
+compact: true
+quiet: true

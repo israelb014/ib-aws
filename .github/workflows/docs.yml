@@ -1,0 +1,42 @@
+name: docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform-docs:
+    name: terraform-docs up to date
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TFDOCS_VERSION: v0.25.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install terraform-docs (checksum verified)
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/terraform-docs/terraform-docs/releases/download/$TFDOCS_VERSION"
+          curl -sSfLO "$base/terraform-docs-$TFDOCS_VERSION-linux-amd64.tar.gz"
+          curl -sSfLO "$base/terraform-docs-$TFDOCS_VERSION.sha256sum"
+          grep "linux-amd64.tar.gz" "terraform-docs-$TFDOCS_VERSION.sha256sum" | sha256sum -c -
+          tar xzf "terraform-docs-$TFDOCS_VERSION-linux-amd64.tar.gz" terraform-docs
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Regenerate module docs
+        run: |
+          for d in bootstrap modules/*; do terraform-docs -c .terraform-docs.yml "$d"; done
+      - name: Fail if docs are out of date
+        run: |
+          if ! git diff --exit-code -- '*.md'; then
+            echo "::error::terraform-docs output is out of date. Run: for d in bootstrap modules/*; do terraform-docs -c .terraform-docs.yml \$d; done"
+            exit 1
+          fi

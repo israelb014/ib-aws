@@ -1,0 +1,22 @@
+[project]
+name = "ib-aws-lambdas"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "--cov=lambdas --cov-report=term-missing --cov-fail-under=80"
+
+[tool.coverage.run]
+source = ["lambdas"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "ARG", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "ARG"]

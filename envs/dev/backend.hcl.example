@@ -1,0 +1,4 @@
+# Copy to backend.hcl after applying bootstrap/ and fill in its outputs.
+bucket         = "ib-aws-tfstate-XXXXXXXX"
+dynamodb_table = "ib-aws-tflock"
+region         = "eu-central-1"
