@@ -66,7 +66,7 @@ scripts/e2e_check.py  end-to-end assertions used by CI
 | [ci.yml](.github/workflows/ci.yml) | `terraform fmt`, `validate` (every root and module), tflint with the AWS ruleset, `terraform test` (every module), checkov, trivy config (fails on HIGH/CRITICAL), ruff, pytest with coverage |
 | [e2e.yml](.github/workflows/e2e.yml) | push + weekly: moto_server, bootstrap → dev apply → invoke → assert → API → destroy; plus a LocalStack Community probe |
 | [docs.yml](.github/workflows/docs.yml) | regenerates module docs with terraform-docs and fails if anything changed |
-| [release.yml](.github/workflows/release.yml) | on tag \`v*\`: GitHub Release with notes from [CHANGELOG.md](CHANGELOG.md) and a source tarball |
+| [release.yml](.github/workflows/release.yml) | on tag `v*`: GitHub Release with notes from [CHANGELOG.md](CHANGELOG.md) and a source tarball |
 
 ## Emulator choice: moto_server (LocalStack Community needs a token now)
 
